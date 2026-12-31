@@ -1460,6 +1460,126 @@ main:focus {
   gap: 14px;
 }
 
+.match-body.is-clickable {
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 5px 6px;
+  margin: -5px -6px;
+  transition: background var(--dur-fast) ease;
+}
+
+.match-body.is-clickable:hover {
+  background: rgba(15, 118, 110, 0.045);
+}
+
+.match-body.is-clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.scorers-toggle-btn {
+  color: var(--ink-secondary);
+}
+
+.scorers-toggle-btn.is-open {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.scorers-chevron {
+  transition: transform 0.18s ease;
+  opacity: 0.78;
+}
+
+.scorers-toggle-btn.is-open .scorers-chevron {
+  transform: rotate(180deg);
+}
+
+.match-scorers-panel {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.match-row.is-mu .match-scorers-panel {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(220, 38, 38, 0.16);
+}
+
+.scorers-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--border-subtle);
+}
+
+.scorers-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.scorers-col.home {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.scorers-col.away {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.scorer-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.77rem;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.scorer-item.home {
+  justify-content: flex-end;
+}
+
+.scorer-item.away {
+  justify-content: flex-start;
+}
+
+.scorer-item.red {
+  color: var(--loss);
+}
+
+.scorer-name {
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.scorer-item.red .scorer-name {
+  color: var(--loss);
+}
+
+.scorer-mins {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.scorer-ball {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-strong);
+  flex-shrink: 0;
+}
+
 .team-side {
   display: flex;
   align-items: center;
@@ -3144,6 +3264,21 @@ main:focus {
 
   .match-body {
     gap: 6px;
+  }
+
+  .match-scorers-panel {
+    margin-top: 8px;
+    padding: 8px 8px;
+    gap: 9px;
+  }
+
+  .scorer-item {
+    font-size: 0.72rem;
+    gap: 4px;
+  }
+
+  .scorer-mins {
+    font-size: 0.68rem;
   }
 
   .team-logo,

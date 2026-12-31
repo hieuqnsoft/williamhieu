@@ -471,6 +471,83 @@ window.WH_RENDER = (() => {
     `;
   }
 
+  function groupSideEvents(events) {
+    const groupedGoals = [];
+    const byPlayer = new Map();
+    const redCards = [];
+
+    events.forEach((e) => {
+      const minuteRaw = String(e.minute || "").trim();
+      const tag = e.penalty ? " (P)" : e.ownGoal ? " (OG)" : "";
+      const minLabel = `${minuteRaw}${tag}`.trim();
+
+      if (e.type === "red_card") {
+        redCards.push({
+          type: "red_card",
+          player: e.player || "Cầu thủ",
+          minutes: minLabel ? [minLabel] : [],
+        });
+        return;
+      }
+
+      const player = e.player || "Cầu thủ";
+      const key = `${player.toLowerCase()}::${e.ownGoal ? "og" : "g"}`;
+      if (!byPlayer.has(key)) {
+        const entry = {
+          type: "goal",
+          player,
+          ownGoal: !!e.ownGoal,
+          minutes: [],
+        };
+        byPlayer.set(key, entry);
+        groupedGoals.push(entry);
+      }
+      if (minLabel) byPlayer.get(key).minutes.push(minLabel);
+    });
+
+    return [...groupedGoals, ...redCards];
+  }
+
+  function renderScorerItems(items, side) {
+    if (!items.length) return "";
+    return items
+      .map((item) => {
+        const isRed = item.type === "red_card";
+        const glyph = isRed
+          ? `<span class="card-glyph red" aria-hidden="true"></span>`
+          : `<span class="scorer-ball" aria-hidden="true">${icon("ball", 12)}</span>`;
+        const minsHtml = item.minutes.length
+          ? `<span class="scorer-mins mono">${esc(item.minutes.join(", "))}</span>`
+          : "";
+        const nameHtml = `<span class="scorer-name">${esc(item.player)}</span>`;
+
+        if (side === "home") {
+          return `<div class="scorer-item home ${isRed ? "red" : ""}">${nameHtml}${minsHtml}${glyph}</div>`;
+        }
+        return `<div class="scorer-item away ${isRed ? "red" : ""}">${glyph}${nameHtml}${minsHtml}</div>`;
+      })
+      .join("");
+  }
+
+  function renderTeamScorersBoard(match, isOpen) {
+    const evs = match.events || [];
+    if (evs.length === 0) return "";
+    const homeItems = groupSideEvents(evs.filter((e) => e.teamSide === "home"));
+    const awayItems = groupSideEvents(evs.filter((e) => e.teamSide !== "home"));
+
+    return `
+      <div id="scorers-${esc(match.id)}" class="match-scorers-panel ${isOpen ? "" : "hidden"}" role="region" aria-label="Cầu thủ ghi bàn ${esc(match.home.shortName)} vs ${esc(match.away.shortName)}">
+        <div class="scorers-col home">
+          ${renderScorerItems(homeItems, "home")}
+        </div>
+        <div class="scorers-divider" aria-hidden="true"></div>
+        <div class="scorers-col away">
+          ${renderScorerItems(awayItems, "away")}
+        </div>
+      </div>
+    `;
+  }
+
   function renderFinishedMatchRow(match, pred) {
     const { time, date } = formatVnTime(match.dateIso);
     const homeIsMu = isManUnited(match.home.name);
@@ -482,23 +559,38 @@ window.WH_RENDER = (() => {
     const awayWin = hasScore && match.away.score > match.home.score;
 
     const evs = match.events || [];
-    const inlineEventsHtml =
-      evs.length > 0
-        ? `<div class="inline-events">${evs
-            .slice(0, 6)
-            .map((e) => {
-              const glyph =
-                e.type === "red_card"
-                  ? `<span class="card-glyph red" aria-hidden="true"></span>`
-                  : icon("ball", 13);
-              const tag = e.penalty ? " (P)" : e.ownGoal ? " (OG)" : "";
-              return `<span class="ev-chip ${e.type === "red_card" ? "red" : ""}">${glyph}<span>${esc(e.player || "Cầu thủ")}</span><span class="mono">${esc(e.minute)}</span>${tag}</span>`;
-            })
-            .join("")}</div>`
-        : "";
+    const hasEvents = evs.length > 0;
+    const isOpen = hasEvents && Boolean(window.WH_APP?.isScorersExpanded?.(match.id));
+    const goalCount = evs.filter((e) => e.type !== "red_card").length;
+    const redCount = evs.filter((e) => e.type === "red_card").length;
+    const toggleLabel =
+      goalCount > 0 && redCount > 0
+        ? `Ghi bàn (${goalCount}) · ${redCount} thẻ đỏ`
+        : goalCount > 0
+        ? `Ghi bàn (${goalCount})`
+        : `Thẻ đỏ (${redCount})`;
+
+    const bodyToggleAttrs = hasEvents
+      ? `class="match-body is-clickable" role="button" tabindex="0" aria-expanded="${isOpen ? "true" : "false"}" aria-controls="scorers-${esc(match.id)}" title="Bấm để xem/ẩn cầu thủ ghi bàn" onclick="window.WH_APP.toggleMatchScorers('${esc(match.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.WH_APP.toggleMatchScorers('${esc(match.id)}');}"`
+      : `class="match-body"`;
+
+    const scorersToggleHtml = hasEvents
+      ? `<button
+           type="button"
+           class="action-link scorers-toggle-btn ${isOpen ? "is-open" : ""}"
+           data-scorers-toggle="${esc(match.id)}"
+           aria-expanded="${isOpen ? "true" : "false"}"
+           aria-controls="scorers-${esc(match.id)}"
+           onclick="window.WH_APP.toggleMatchScorers('${esc(match.id)}')"
+         >
+           ${icon("ball", 13)}
+           <span>${esc(toggleLabel)}</span>
+           <svg class="scorers-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+         </button>`
+      : "";
 
     return `
-      <article class="match-row ${isMu ? "is-mu" : ""}" data-match-id="${esc(match.id)}">
+      <article class="match-row ${isMu ? "is-mu" : ""} ${hasEvents ? "has-scorers" : ""} ${isOpen ? "is-expanded" : ""}" data-match-id="${esc(match.id)}">
         <div class="match-top">
           <div class="match-top-left">
             <span class="badge-ft">${esc(match.statusShort || "FT")}</span>
@@ -509,7 +601,7 @@ window.WH_RENDER = (() => {
           ${pred ? `<span style="font-size:0.73rem;color:var(--ink-faint)">xG mô hình: <strong class="mono" style="color:var(--ink-secondary)">${pred.lambdaHome}–${pred.lambdaAway}</strong></span>` : ""}
         </div>
 
-        <div class="match-body">
+        <div ${bodyToggleAttrs}>
           <div class="team-side home">
             <div style="min-width:0">
               <div class="team-name ${homeWin ? "winner" : ""} ${homeIsMu ? "mu-text" : ""}" title="${esc(match.home.name)}">
@@ -533,8 +625,10 @@ window.WH_RENDER = (() => {
           </div>
         </div>
 
-        <div class="match-footer ${evs.length === 0 ? "compact" : ""}">
-          ${inlineEventsHtml}
+        ${renderTeamScorersBoard(match, isOpen)}
+
+        <div class="match-footer ${!hasEvents ? "compact" : ""}">
+          ${scorersToggleHtml}
           <div class="sb-actions">
             <button type="button" class="action-link accent" onclick="window.WH_APP.openMatchModal('${esc(match.id)}', 'stats')">
               ${icon("chart", 13)}

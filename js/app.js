@@ -45,6 +45,7 @@ window.WH_APP = (() => {
     leadersByLeague: new Map(),
     predictionsByMatchId: new Map(),
     overviewItems: null,
+    expandedScorerIds: new Set(),
 
     // Modal state & accessible focus restoration
     activeMatch: null,
@@ -1034,6 +1035,33 @@ window.WH_APP = (() => {
     }
   }
 
+  function isScorersExpanded(matchId) {
+    return state.expandedScorerIds.has(String(matchId));
+  }
+
+  function toggleMatchScorers(matchId) {
+    const id = String(matchId || "");
+    if (!id) return;
+    const nextOpen = !state.expandedScorerIds.has(id);
+    if (nextOpen) state.expandedScorerIds.add(id);
+    else state.expandedScorerIds.delete(id);
+
+    const panel = document.getElementById(`scorers-${id}`);
+    if (panel) panel.classList.toggle("hidden", !nextOpen);
+
+    const card = panel?.closest(".match-row");
+    if (card) {
+      card.classList.toggle("is-expanded", nextOpen);
+      const body = card.querySelector(".match-body.is-clickable");
+      if (body) body.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      const btn = card.querySelector(".scorers-toggle-btn");
+      if (btn) {
+        btn.classList.toggle("is-open", nextOpen);
+        btn.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+      }
+    }
+  }
+
   function init() {
     const seasonEl = el("season-badge");
     if (seasonEl) seasonEl.textContent = `Mùa ${getSeasonLabel()}`;
@@ -1077,6 +1105,8 @@ window.WH_APP = (() => {
     jumpToStandings,
     jumpToLeagueStats,
     refreshAll,
+    isScorersExpanded,
+    toggleMatchScorers,
     openMatchModal,
     switchModalTab,
     closeMatchModal,
