@@ -1,9 +1,6 @@
 name: Zalo Bot Daily Match Schedule (05:45 VN)
 
 on:
-  schedule:
-    # 22:45 UTC === 05:45 AM Asia/Ho_Chi_Minh (UTC+7) every day
-    - cron: "45 22 * * *"
   workflow_dispatch:
     inputs:
       day_mode:
