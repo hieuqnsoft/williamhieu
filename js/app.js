@@ -856,7 +856,7 @@ window.WH_APP = (() => {
         statusBox.innerHTML = `${R.icon("check", 16)}<span><strong>Lịch tự động 05:45 sáng (VN) đã sẵn sàng:</strong> Tự động gửi dạng <strong>${R.esc(fmtLabel)}</strong> mỗi sáng khi có lịch hoặc kết quả (chế độ: <strong>${R.esc(data.defaultDayMode)}</strong>).</span>`;
       } else {
         statusBox.className = "alert-banner warning";
-        statusBox.innerHTML = `${R.icon("info", 16)}<span><strong>Lịch tự động 05:45 sáng (VN) đã bật qua GitHub Actions (chỉ gửi khi có lịch hoặc kết quả).</strong> Bạn có thể nhập Bot Token &amp; Chat ID bên dưới để test ngay, sau đó thêm vào biến môi trường Vercel để chạy tự động mỗi sáng.</span>`;
+        statusBox.innerHTML = `${R.icon("info", 16)}<span><strong>Lịch tự động 05:45 sáng (VN) chạy qua cron-job.org (chỉ gửi khi có lịch hoặc kết quả).</strong> Bạn có thể nhập Bot Token &amp; Chat ID bên dưới để test ngay, sau đó thêm vào biến môi trường Vercel để chạy tự động mỗi sáng.</span>`;
       }
     } catch (_) {
       statusBox.className = "alert-banner warning";

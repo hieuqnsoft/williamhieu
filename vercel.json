@@ -21,12 +21,6 @@
       "maxDuration": 30
     }
   },
-  "crons": [
-    {
-      "path": "/api/zalo-notify",
-      "schedule": "45 22 * * *"
-    }
-  ],
   "headers": [
     {
       "source": "/api/(.*)",

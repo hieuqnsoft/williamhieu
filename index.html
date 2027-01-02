@@ -321,10 +321,10 @@
           </div>
 
           <div class="zalo-guide-box">
-            <div class="zalo-guide-title">Lịch chạy tự động mỗi ngày lúc 05:45 sáng (GitHub Actions)</div>
+            <div class="zalo-guide-title">Lịch chạy tự động mỗi ngày lúc 05:45 sáng (cron-job.org)</div>
             <ol class="zalo-guide-list">
               <li>Cấu hình <code>ZALO_BOT_TOKEN</code>, <code>ZALO_CHAT_ID</code> trong <strong>Vercel → Settings → Environment Variables</strong> (tuỳ chọn <code>ZALO_TARGET_DAY</code> = <code>auto</code>, <code>ZALO_SEND_MODE</code> = <code>image</code>).</li>
-              <li>Workflow <strong>GitHub Actions</strong> (<code>45 22 * * *</code> UTC = <strong>05:45 sáng giờ VN</strong>) tự động gọi <code>/api/zalo-notify</code> mỗi sáng, kèm tự retry và lưu lịch sử chạy.</li>
+              <li><strong>cron-job.org</strong> gọi <code>GET /api/zalo-notify</code> đúng <strong>05:45 sáng giờ VN</strong> (<code>Asia/Ho_Chi_Minh</code>) mỗi ngày.</li>
               <li>Chỉ gửi ảnh PNG khi có kết quả tối qua/rạng sáng nay hoặc lịch thi đấu sắp tới.</li>
             </ol>
           </div>

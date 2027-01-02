@@ -897,7 +897,7 @@ export default async function handler(req, res) {
       ok: true,
       cronScheduleUtc: "45 22 * * *",
       cronScheduleVn: "05:45 hàng ngày (Asia/Ho_Chi_Minh)",
-      cronProvider: "Vercel Cron",
+      cronProvider: "cron-job.org",
       serverTimeVn: `${getVietnamDateStr(0)} ${String(vnNow.getUTCHours()).padStart(2, "0")}:${String(vnNow.getUTCMinutes()).padStart(2, "0")} VN`,
       skipWhenEmpty: String(process.env.ZALO_SKIP_EMPTY ?? "1") !== "0",
       configured: Boolean(process.env.ZALO_BOT_TOKEN && process.env.ZALO_CHAT_ID),
